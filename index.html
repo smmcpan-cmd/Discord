@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#313338" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Discord" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./discord.png" />
+  <link rel="apple-touch-icon" href="./discord.png" />
+  <title>Discord</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-servers: #1e1f22;
+      --bg-channels: #2b2d31;
+      --bg-chat: #313338;
+      --bg-input: #383a40;
+      --bg-hover: #35373c;
+      --bg-active: #404249;
+      --bg-header: #313338;
+      --text-normal: #f2f3f5;
+      --text-muted: #949ba4;
+      --text-header: #f2f3f5;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --online: #23a55a;
+      --divider: #3f4147;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-servers);
+      height: 100dvh;
+      display: flex;
+      overflow: hidden;
+      color: var(--text-normal);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(26, 27, 30, 0.65);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(26, 27, 30, 0.9);
+    }
+
+    .discord-app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .servers-bar {
+      width: 72px;
+      background: var(--bg-servers);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 10px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .server-pill {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-channels);
+      color: var(--text-normal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-radius 0.18s ease, background 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .server-pill img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .server-pill:hover,
+    .server-pill.active {
+      border-radius: 16px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .server-separator {
+      width: 32px;
+      height: 2px;
+      background: var(--bg-channels);
+      border-radius: 1px;
+      margin: 2px 0;
+    }
+
+    .dm-sidebar {
+      width: 260px;
+      background: var(--bg-channels);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .dm-search-header {
+      height: 48px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .dm-search-input {
+      width: 100%;
+      height: 28px;
+      background: var(--bg-servers);
+      border: none;
+      border-radius: 4px;
+      padding: 0 8px;
+      color: var(--text-normal);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .dm-search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .dm-section-title {
+      padding: 16px 16px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .dm-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dm-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .dm-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-normal);
+    }
+
+    .dm-item.active {
+      background: var(--bg-active);
+      color: #ffffff;
+    }
+
+    .dc-avatar-wrap {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .dc-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .dc-status-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--online);
+      border: 3px solid var(--bg-channels);
+    }
+
+    .dm-item.active .dc-status-badge {
+      border-color: var(--bg-active);
+    }
+
+    .dm-item:hover .dc-status-badge {
+      border-color: var(--bg-hover);
+    }
+
+    .dc-status-badge.offline {
+      background: #80848e;
+    }
+
+    .dm-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dm-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dm-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .current-user-panel {
+      height: 52px;
+      background: #232428;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .current-user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .current-user-texts {
+      min-width: 0;
+    }
+
+    .current-user-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-normal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .current-user-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .chat-main {
+      flex: 1;
+      background: var(--bg-chat);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dc-top-header {
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+      background: var(--bg-header);
+      flex-shrink: 0;
+      gap: 10px;
+    }
+
+    .dc-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-mobile-back {
+      display: none;
+      background: var(--bg-active);
+      color: var(--text-normal);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .at-symbol {
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .dc-header-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-header);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dc-online-pill {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--online);
+      flex-shrink: 0;
+    }
+
+    .dc-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .dc-action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: color 0.12s, background 0.12s;
+    }
+
+    .dc-action-btn:hover {
+      color: var(--text-normal);
+      background: var(--bg-hover);
+    }
+
+    .dc-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 0 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dc-welcome {
+      padding: 24px 18px 14px;
+      border-bottom: 1px solid var(--divider);
+      margin: 0 16px 14px;
+    }
+
+    .dc-welcome-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .dc-welcome h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-normal);
+      margin-bottom: 4px;
+    }
+
+    .dc-welcome p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .dc-msg-row {
+      display: flex;
+      gap: 16px;
+      padding: 4px 16px;
+      transition: background 0.08s;
+    }
+
+    .dc-msg-row:hover {
+      background: rgba(4, 4, 5, 0.07);
+    }
+
+    .dc-msg-row.grouped {
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .dc-msg-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      margin-top: 2px;
+      user-select: none;
+    }
+
+    .dc-msg-gutter-time {
+      width: 40px;
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      color: transparent;
+      text-align: right;
+      user-select: none;
+      padding-top: 2px;
+    }
+
+    .dc-msg-row.grouped:hover .dc-msg-gutter-time {
+      color: var(--text-muted);
+    }
+
+    .dc-msg-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dc-msg-header {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .dc-author {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .dc-author.is-memphis {
+      color: #f472b6;
+    }
+
+    .dc-author.is-saber {
+      color: #60a5fa;
+    }
+
+    .dc-timestamp {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .dc-text {
+      font-size: 0.94rem;
+      line-height: 1.38;
+      color: var(--text-normal);
+      word-wrap: break-word;
+    }
+
+    .dc-input-wrapper {
+      padding: 0 16px 20px;
+      background: var(--bg-chat);
+      flex-shrink: 0;
+    }
+
+    .dc-input-box {
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 0 12px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dc-plus-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--text-muted);
+      color: var(--bg-input);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+
+    .dc-plus-btn:hover {
+      background: var(--text-normal);
+    }
+
+    .dc-input-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-normal);
+      font-size: 0.94rem;
+      outline: none;
+      padding: 11px 0;
+      min-width: 0;
+    }
+
+    .dc-input-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .dc-send-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+
+    .dc-send-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    @media (max-width: 768px) {
+      .servers-bar {
+        width: 56px;
+      }
+
+      .server-pill {
+        width: 40px;
+        height: 40px;
+        font-size: 0.8rem;
+      }
+
+      .dm-sidebar {
+        flex: 1;
+        width: auto;
+        border-right: none;
+      }
+
+      .chat-main {
+        position: absolute;
+        inset: 0;
+        left: 56px;
+        transform: translateX(100%);
+        transition: transform 0.22s ease;
+        z-index: 20;
+      }
+
+      .discord-app.mobile-chat-open .chat-main {
+        transform: translateX(0);
+      }
+
+      .btn-mobile-back {
+        display: flex;
+      }
+
+      .dc-action-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="discord-app" id="discordApp">
+  <nav class="servers-bar" aria-label="Serveurs">
+    <div class="server-pill active" title="Discord" onclick="selectContact(1, true)">
+      <img src="./discord.png" alt="Discord" />
+    </div>
+    <div class="server-separator"></div>
+    <div class="server-pill" title="Espace Dev" onclick="selectContact(1, true)">DV</div>
+    <div class="server-pill" title="Équipe" onclick="selectContact(4, true)">EQ</div>
+  </nav>
+
+  <aside class="dm-sidebar">
+    <div class="dm-search-header">
+      <input
+        type="text"
+        class="dm-search-input"
+        id="searchInput"
+        placeholder="Rechercher une conversation"
+        onkeyup="filterContacts()"
+      />
+    </div>
+
+    <div class="dm-section-title">Messages privés</div>
+    <div class="dm-list" id="chatList"></div>
+
+    <div class="current-user-panel">
+      <div class="current-user-info">
+        <div class="dc-avatar-wrap" style="width:32px; height:32px;">
+          <div class="dc-avatar" style="background:#5865f2; font-size:0.75rem;">SA</div>
+          <span class="dc-status-badge" style="width:11px; height:11px; border-color:#232428;"></span>
+        </div>
+        <div class="current-user-texts">
+          <div class="current-user-name">Saber Aballagh</div>
+          <div class="current-user-tag">En ligne</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <header class="dc-top-header">
+      <div class="dc-header-left">
+        <button class="btn-mobile-back" onclick="closeMobileChat()" aria-label="Retour">←</button>
+        <span class="at-symbol">@</span>
+        <span class="dc-header-title" id="headerName">Memphis</span>
+        <span class="dc-online-pill" id="headerOnlineDot"></span>
+      </div>
+
+      <div class="dc-header-actions">
+        <button class="dc-action-btn" onclick="scrollToTopChat()" title="Remonter en haut">
+          ↑ <span class="dc-action-label">Haut</span>
+        </button>
+        <button class="dc-action-btn" onclick="alert('Appel vocal avec ' + document.getElementById('headerName').textContent)" title="Appel vocal">
+          📞 <span class="dc-action-label">Appel</span>
+        </button>
+        <button class="dc-action-btn" onclick="alert('Appel vidéo avec ' + document.getElementById('headerName').textContent)" title="Appel vidéo">
+          📹 <span class="dc-action-label">Vidéo</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dc-messages" id="messagesContainer"></div>
+
+    <div class="dc-input-wrapper">
+      <form class="dc-input-box" onsubmit="sendMessage(event)">
+        <button type="button" class="dc-plus-btn" title="Ajouter un fichier" onclick="alert('Joindre un fichier')">+</button>
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Envoyer un message à @Memphis"
+          autocomplete="off"
+        />
+        <button type="submit" class="dc-send-btn">Envoyer</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+  function makeTime(startHour, startMin, index) {
+    const totalMin = startHour * 60 + startMin + index * 2;
+    const h = Math.floor(totalMin / 60) % 24;
+    const m = totalMin % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+
+  const rawFiverrAppsChat = [
+    ["received", "Yo Saber, t'as deux minutes ? Faut qu'on parle d'un bail urgent sur Fiverr."],
+    ["sent", "Salut Memphis ! Oui, je t'écoute, qu'est-ce qui se passe sur Fiverr ?"],
+    ["received", "En gros là-bas, Fiverr me casse la tête : ils me demandent de signer un contrat officiel avec l'autre développeur."],
+    ["sent", "D'accord, c'est souvent le cas quand il y a une collaboration suivie ou un jalon important sur la plateforme."],
+    ["received", "Ouais sauf que moi je peux pas bosser avec deux développeurs en même temps frérot, c'est ingérable."],
+    ["sent", "Je comprends tout à fait, coordonner deux développeurs en parallèle demande beaucoup de temps et crée souvent des doublons."],
+    ["received", "Grave ! Et entre nous Saber, l'autre gars il est un peu nul, il galère sur des trucs basiques et il me fait perdre du temps."],
+    ["sent", "C'est embêtant si le niveau technique ne suit pas, surtout quand vous avez des délais à respecter."],
+    ["received", "Clairement, je vais pas signer un contrat avec un mec qui livre du code éclaté alors que j'ai déjà un vrai dev sous la main."],
+    ["sent", "Tu as raison d'être vigilant avant de t'engager contractuellement."],
+    ["received", "Du coup voilà le plan mon reuf : vu que toi aussi t'es développeur et que tu gères carré, je veux te refiler la tâche pour les deux autres applications."],
+    ["sent", "D'accord, tu veux que je reprenne le développement complet des deux autres applications à sa place ?"],
+    ["received", "Exactement ! Comme ça je coupe court avec lui sur Fiverr, je signe rien avec lui et c'est toi qui prends tout en main."],
+    ["sent", "Avec plaisir Memphis. Peux-tu me préciser de quelles deux applications il s'agit et où en est l'avancement ?"],
+    ["received", "La première c'est l'application de suivi client et la deuxième c'est l'appli de réservation mobile. Il a quasiment rien fait de propre dessus."],
+    ["sent", "Très bien. Dans ce cas, il vaut mieux que je reparte sur une base propre et bien structurée plutôt que de corriger un code mal conçu."],
+    ["received", "Carrément frère, repars de zéro si faut, au moins avec toi je sais que l'architecture va être solide et rapide."],
+    ["sent", "Est-ce que tu as déjà les cahiers des charges ou les maquettes fonctionnelles pour ces deux applications ?"],
+    ["received", "Ouais j'ai toutes les notes, les fonctionnalités voulues et les accès dans un dossier. Je te balance tout ça dans 5 minutes."],
+    ["sent", "Parfait. Dès que je reçois les documents, j'analyse les besoins de chaque application et je te propose un planning de livraison."],
+    ["received", "T'assures Saber ! Ça m'enlève une énorme épine du pied, au moins je bosse qu'avec un seul mec fiable."],
+    ["sent", "C'est normal, l'essentiel est d'avoir une seule équipe cohérente pour avancer efficacement."],
+    ["received", "Je vais annuler la procédure de contrat avec l'autre sur Fiverr dès maintenant et je t'envoie le dossier des deux applis dans la foulée."],
+    ["sent", "Ça marche, j'attends tes fichiers pour démarrer l'étude technique."]
+  ];
+
+  const rawTransferChat = [
+    ["received", "Wesh Saber ça dit quoi frérot ? T'es posé là ?"],
+    ["sent", "Salut Memphis ! Oui je suis disponible, comment vas-tu ?"],
+    ["received", "Tranquille mon gars, écoute j'ai un p'tit souci avec les 800 balles que je dois t'envoyer."],
+    ["sent", "D'accord, dis-moi ce qu'il se passe exactement avec le virement."],
+    ["received", "En gros j'ai lancé le bail sur Western Union pour t'envoyer les 800 euros direct."],
+    ["sent", "Très bien, tu as déjà validé l'envoi ou pas encore ?"],
+    ["received", "Justement non frère, ces bâtards me demandent une vérification d'identité supplémentaire avant de lâcher la thune."],
+    ["sent", "Ah je vois, c'est souvent le cas sur Western Union quand le montant dépasse un certain seuil."],
+    ["received", "Grave ! J'ai envoyé ma pièce d'identité et un justificatif mais leur système tourne en rond depuis ce matin."],
+    ["sent", "Est-ce qu'ils t'ont donné un délai précis pour valider ton compte ?"],
+    ["received", "Ils m'ont sorti un message automatique genre 24 à 48h, mais moi j'ai pas envie de te faire galérer autant."],
+    ["sent", "Je comprends, merci de me prévenir aussi vite en tout cas."],
+    ["received", "T'inquiète Saber, entre nous la parole c'est sacré, je vais pas te laisser en plan avec tes projets."],
+    ["sent", "C'est apprécié. Tu penses que la vérification va finir par passer ou tu préfères annuler ?"],
+    ["received", "Franchement Western Union là ils me soulent, j'ai zéro patience avec leurs blocages à la con."],
+    ["sent", "Si le transfert est encore en attente, tu peux effectivement l'annuler sans frais normalement."],
+    ["received", "Ouais c'est encore en statut 'Vérification requise', l'oseille a même pas encore bougé de mon compte."],
+    ["sent", "Parfait, donc ton argent n'est pas bloqué en transit, c'est déjà une bonne chose."],
+    ["received", "Exactement ! Du coup j'ai réfléchi à un autre plan beaucoup plus rapide pour que t'aies tes 800 euros cash."],
+    ["sent", "Je t'écoute, quelle est ton idée ?"],
+    ["received", "Écoute bien : j'ai un pote qui connaît un agent dans une agence de location de voiture à Marrakech."],
+    ["sent", "Une agence de location de voiture à Marrakech ? Comment ça va fonctionner ?"],
+    ["received", "C'est tout bête frérot : l'agence a un site web avec paiement en ligne par carte."],
+    ["sent", "D'accord, continue, je vois où tu veux en venir."],
+    ["received", "Moi je vais sur leur site web et je paie les 800 euros par carte comme si je réservais une caisse chez eux."],
+    ["sent", "Et ensuite l'agent encaisse le paiement sur le compte de l'agence et me remet l'équivalent en espèces ?"],
+    ["received", "Bingo ! T'as tout capté direct ! Comme ça zéro blocage Western Union et toi tu touches le cash sur place à Marrakech."],
+    ["sent", "C'est ingénieux, mais il faut d'abord que l'agent soit totalement d'accord et au courant de l'opération."],
+    ["received", "Bien sûr gros, je vais rien payer tant que j'ai pas eu le feu vert clair de l'agent au téléphone."],
+    ["sent", "Tu as raison, il faut être prudent pour éviter tout malentendu avec la comptabilité de son agence."],
+    ["received", "T'inquiète, mon pote m'a dit que le gars est super réglo et qu'il gère lui-même les réservations web."],
+    ["sent", "Tu vas le contacter aujourd'hui pour lui expliquer la situation ?"],
+    ["received", "Là tout de suite je lui ai envoyé un vocal et j'attends qu'il me rappelle dès qu'il sort de son bureau."],
+    ["sent", "Parfait. Demande-lui bien combien il prend éventuellement en frais de commission ou de taux de change."],
+    ["received", "Carrément, je vais lui poser la question cash pour savoir combien il te file exactement en dirhams ou en euros."],
+    ["sent", "Oui, c'est important qu'on soit tous les deux d'accord sur le montant net que je vais récupérer."],
+    ["received", "Si jamais il prend un petit pourcentage pour la transaction carte, je rajoute la différence de ma poche t'inquiète."],
+    ["sent", "Merci Memphis, c'est vraiment sérieux de ta part."],
+    ["received", "Normal mon reuf, on bosse ensemble, faut que ça tourne carré."],
+    ["sent", "Au fait, l'agence se situe dans quel quartier de Marrakech ? Guéliz, Hivernage ou vers l'aéroport ?"],
+    ["received", "De mémoire mon pote m'a dit qu'ils sont vers Guéliz, pas loin de l'avenue Mohammed V."],
+    ["sent", "Ah très bien, Guéliz c'est juste à côté de chez moi, je peux m'y rendre en dix minutes."],
+    ["received", "Sérieux ? Ah bah c'est royal alors, t'auras même pas à traverser toute la ville."],
+    ["sent", "Oui, c'est très pratique. Dès que tu as son accord, tu me donnes le nom de l'agence et son contact."],
+    ["received", "Yes, je te balance la localisation Google Maps et le numéro du gars dès qu'il me dit banco."],
+    ["sent", "Est-ce que tu as déjà annulé la demande sur Western Union entre-temps ?"],
+    ["received", "Pas encore, j'attends d'abord que l'agent de Marrakech valide le truc avant de cliquer sur annuler."],
+    ["sent", "C'est sage, garde l'option Western Union ouverte au cas où l'agent refuse."],
+    ["received", "Exactement, on garde toujours une roue de secours au cas où le plan A coince."],
+    ["sent", "Tu penses qu'il va te répondre d'ici ce soir ?"],
+    ["received", "Ouais il est connecté, il a vu mon message il y a cinq minutes, il doit être avec un client."],
+    ["sent", "D'accord, on patiente tranquillement alors."],
+    ["received", "Au fait, toi de ton côté tu peux récupérer le cash aujourd'hui ou demain matin si ça passe ?"],
+    ["sent", "Aujourd'hui jusqu'à 20h je suis disponible, et demain matin dès 9h30 sans problème."],
+    ["received", "Top ! De toute façon je vais lui dire que tu passes dès que le paiement passe sur son terminal web."],
+    ["sent", "Il faudra aussi qu'il me confirme qu'il a bien reçu la notification de paiement avant que je me déplace."],
+    ["received", "Bien vu, je lui enverrai la capture d'écran du reçu de réservation dès que je paie."],
+    ["sent", "Oui, avec le numéro de réservation et le montant exact de 800 euros affiché."],
+    ["received", "Attends deux secondes frérot, mon tel vibre, c'est peut-être lui qui me rappelle !"],
+    ["sent", "Vas-y, décroche et tiens-moi au courant."],
+    ["received", "C'était bien lui Saber ! On vient de raccrocher à l'instant."],
+    ["sent", "Alors, qu'est-ce qu'il t'a dit ? Il est d'accord pour la réservation ?"],
+    ["received", "Il m'a dit qu'il est chaud pour nous dépanner, mais il veut vérifier un truc avec son associé avant de dire oui à 100%."],
+    ["sent", "D'accord, c'est normal qu'il vérifie auprès de son associé pour une transaction de 800 euros."],
+    ["received", "Ouais il m'a expliqué qu'ils ont un plafond par carte sur leur site et qu'il veut être sûr que ça passe sans blocage bancaire."],
+    ["sent", "C'est très professionnel de sa part de vérifier ça avant."],
+    ["received", "Il m'a dit qu'il me rappelle dans une petite heure pour me donner sa réponse définitive."],
+    ["sent", "Parfait, donc on saura très vite si on passe par son agence."],
+    ["received", "Ouais frérot, et s'il me donne son accord, je fais le paiement dans la foulée sur son site."],
+    ["sent", "Quand tu feras la simulation de réservation sur le site, choisis des dates qui correspondent bien à 800 euros."],
+    ["received", "Il m'a dit que si c'est bon, il me génère un lien de paiement direct ou une réservation sur mesure de 800 euros."],
+    ["sent", "Un lien de paiement officiel de l'agence, c'est encore mieux et plus propre pour tout le monde."],
+    ["received", "Carrément, comme ça y a zéro embrouille sur les dates de location ou la caution."],
+    ["sent", "Exactement, ça évite qu'une caution soit bloquée inutilement sur ta carte."],
+    ["received", "Grave ! Imagine il me bloque 1500 balles de caution en plus, j'aurais pété un câble haha."],
+    ["sent", "Haha oui, il vaut mieux éviter ça ! Le lien direct pour 800 euros est beaucoup plus simple."],
+    ["received", "C'est clair. Et toi pour le cash, tu préfères qu'il te le donne en dirhams ou en euros ?"],
+    ["sent", "En dirhams au taux du jour ça me va très bien, ou en euros s'il en a en caisse, les deux me conviennent."],
+    ["received", "Je lui ai posé la question, il m'a dit qu'il a de la liquidité en dirhams à l'agence sans souci."],
+    ["sent", "Parfait, tant que le compte est bon, les dirhams sont parfaits pour régler mes dépenses ici."],
+    ["received", "Je vais vérifier le taux officiel avant qu'il te donne le cash pour que tu te fasses pas gratter."],
+    ["sent", "Merci beaucoup, je regarderai aussi le taux de change avant de passer."],
+    ["received", "Et si jamais Western Union débloque la vérification entre-temps, on fait quoi ?"],
+    ["sent", "Si Western Union valide avant que l'agent te rappelle, je peux simplement aller retirer au guichet Western Union."],
+    ["received", "Ouais, le premier qui passe on valide et on annule l'autre direct."],
+    ["sent", "C'est la meilleure stratégie : on ne bloque rien tant qu'un des deux canaux n'est pas confirmé."],
+    ["received", "Franchement t'es carré Saber, j'aime bien bosser quand c'est fluide comme ça."],
+    ["sent", "De même Memphis, l'important c'est de trouver des solutions efficaces quand un outil bloque."],
+    ["received", "C'est ça l'esprit business mon gars, toujours trouver une porte de sortie quand la porte principale est fermée."],
+    ["sent", "Tout à fait. J'ai aussi besoin de ces 800 euros pour avancer sur les prestations et les outils de cette semaine."],
+    ["received", "Je sais frère, c'est pour ça que je me bouge le cul pour que t'aies les fonds aujourd'hui ou demain max."],
+    ["sent", "Je te fais confiance, tu as toujours tenu tes engagements jusqu'ici."],
+    ["received", "Merci mon reuf. Bon je garde mon tel à côté de moi et dès que l'agent m'appelle je te fais signe."],
+    ["sent", "Ça marche, je reste joignable ici sur la messagerie."],
+    ["received", "Au fait, quand tu iras le voir à l'agence, prends ta CIN avec toi au cas où il te demande une signature."],
+    ["sent", "Oui, j'ai toujours ma carte nationale sur moi, pas de problème pour signer un reçu si besoin."],
+    ["received", "Super, comme ça lui aussi il a une trace propre dans ses papiers."],
+    ["sent", "Tout est clair et bien organisé. On attend son appel maintenant."],
+    ["received", "Yes frérot, à tout de suite dès que j'ai le feu vert de l'agent !"],
+    ["sent", "À tout à l'heure Memphis."],
+    ["received", "Re Saber ! Il vient de m'envoyer un message : son associé est OK, il prépare le lien pour ce soir !"],
+    ["sent", "Excellente nouvelle ! Tiens-moi au courant dès que tu valides le paiement."],
+    ["received", "Je fais la manip dès qu'il m'envoie le lien et je t'envoie le reçu direct."],
+    ["sent", "Parfait, j'attends ta confirmation pour me préparer."]
+  ];
+
+  const rawDevWebChat = [
+    ["received", "Yo Saber, on se pose deux minutes sur le projet de développement web ?"],
+    ["sent", "Salut Memphis ! Bien sûr, je suis disponible pour faire le point sur le site."],
+    ["received", "Dis-moi frérot, t'as avancé sur la maquette et le code du site vitrine ou pas encore ?"],
+    ["sent", "Oui, j'ai bien avancé sur la structure HTML, le design CSS moderne et la navigation mobile."],
+    ["received", "Lourd ! Moi je veux un truc qui claque visuellement, pas un vieux site éclaté des années 2010."],
+    ["sent", "Rassure-toi, j'ai opté pour une interface épurée, rapide et adaptée aux standards actuels."],
+    ["received", "Tu m'as mis du responsive pour que ça passe crème sur iPhone et Android ?"],
+    ["sent", "Oui, tout est conçu en mobile-first. L'affichage s'adapte automatiquement à toutes les tailles d'écran."],
+    ["received", "Parce que 90% de nos clients ils cliquent depuis leur tel sur Insta ou WhatsApp tu vois le délire."],
+    ["sent", "Tout à fait, c'est pour ça que j'ai soigné la taille des boutons, la lisibilité et la vitesse de chargement."],
+    ["received", "Et niveau couleurs t'es parti sur quelle vibe ?"],
+    ["sent", "J'ai choisi une base bleu nuit très professionnelle avec des touches bleu électrique et des cartes blanches contrastées."],
+    ["received", "J'avoue ça fait sérieux et haut de gamme, ça met direct le client en confiance."],
+    ["sent", "C'est l'objectif : donner une image crédible dès les premières secondes sur la page d'accueil."],
+    ["received", "Dis-moi, on peut rajouter une section avec nos réalisations et les avis clients ?"],
+    ["sent", "Oui, je peux intégrer une grille de portfolio et un carrousel de témoignages clients très facilement."],
+    ["received", "Génial, comme ça les prospects voient direct qu'on charbonne et qu'on a des résultats."],
+    ["sent", "Il faudra juste que tu me transmettes 3 ou 4 exemples de projets et les textes des avis."],
+    ["received", "Carré, je te rassemble ça ce soir et je te balance tout dans un dossier."],
+    ["sent", "Parfait. Concernant le formulaire de contact, quelles informations veux-tu demander aux visiteurs ?"],
+    ["received", "Faut que ce soit simple : nom, numéro WhatsApp, le service qu'ils veulent et un p'tit message."],
+    ["sent", "D'accord, un formulaire court augmente effectivement le taux de conversion sur mobile."],
+    ["received", "Grave, les gens ont la flemme de remplir quinze cases, faut que ça aille vite."],
+    ["sent", "Est-ce que tu souhaites aussi un bouton WhatsApp flottant pour qu'ils puissent te contacter en un clic ?"],
+    ["received", "Oh oui obligé ! Le bouton WhatsApp en bas à droite c'est indispensable pour closer vite."],
+    ["sent", "Je vais l'intégrer avec un message pré-rempli pour que tu saches immédiatement de quelle page ils viennent."],
+    ["received", "T'es un génie Saber, ça va nous faire gagner un temps de fou."],
+    ["sent", "C'est un détail technique simple mais très efficace pour le suivi commercial."],
+    ["received", "Et niveau vitesse, le site va charger vite ou il va ramer avec les images ?"],
+    ["sent", "Je vais compresser toutes les images au format WebP et optimiser le code pour un chargement quasi instantané."],
+    ["sent", "En plus, il n'y aura pas de bibliothèques lourdes inutiles qui ralentissent le navigateur."],
+    ["received", "Propre ! Parce que si la page met trois plombes à s'ouvrir, le client se barre direct."],
+    ["sent", "Exactement, viser moins d'une seconde de chargement est idéal pour garder le visiteur."],
+    ["received", "Au fait, on fait comment pour le nom de domaine et l'hébergement ?"],
+    ["sent", "On a deux options : soit un hébergement classique avec nom de domaine en .com, soit un déploiement rapide sur GitHub Pages ou Vercel."],
+    ["received", "C'est quoi la diff entre les deux pour nous niveau budget et perf ?"],
+    ["sent", "GitHub Pages ou Vercel sont gratuits, ultra-rapides avec certificat SSL inclus, et il suffit d'acheter le nom de domaine à environ 10 euros par an."],
+    ["received", "Attends, tu me dis que l'hébergement est gratuit et rapide, et on paie juste le .com ?"],
+    ["sent", "Oui, pour un site vitrine ou une landing page moderne en HTML/CSS/JS, c'est la solution la plus performante et économique."],
+    ["received", "Bah valide ça direct frère, pourquoi payer un hébergement cher si on a mieux et gratuit !"],
+    ["sent", "C'est noté. Dès que tu as choisi le nom de domaine exact, je m'occupe de la configuration DNS."],
+    ["received", "Je pense qu'on va prendre un nom court et percutant facile à retenir."],
+    ["sent", "Vérifie bien la disponibilité en .com et en .ma si tu cibles aussi le marché marocain."],
+    ["received", "Bonne idée, je vais checker les deux ce soir."],
+    ["sent", "Autre point important : est-ce que tu veux que j'installe le pixel Meta et Google Analytics ?"],
+    ["received", "Ah oui carrément ! Si on lance des pubs derrière, faut qu'on traque tout le trafic."],
+    ["sent", "Je préparerai les emplacements dans la balise head pour coller tes identifiants de suivi en deux minutes."],
+    ["received", "Nickel. Et pour le référencement Google, tu gères les balises titres et descriptions ?"],
+    ["sent", "Oui, je vais structurer les balises H1, H2, les meta descriptions et les attributs alt sur toutes les images."],
+    ["received", "Franchement c'est du travail de pro, rien à dire."],
+    ["sent", "Je veux que le code soit propre, maintenable et prêt à évoluer si tu veux ajouter d'autres pages plus tard."],
+    ["received", "Justement, si dans deux mois je veux ajouter un espace blog ou une page de paiement, c'est faisable ?"],
+    ["sent", "Oui, l'architecture modulaire que j'utilise permet d'ajouter facilement de nouvelles pages ou des intégrations API."],
+    ["received", "Parfait, on voit loin avec ce projet."],
+    ["sent", "Est-ce que tu as déjà le logo en haute qualité (PNG transparent ou SVG) ?"],
+    ["received", "J'ai le PNG haute définition, je te l'envoie juste après notre discussion."],
+    ["sent", "Si tu as le fichier vectoriel SVG, c'est encore mieux pour qu'il reste parfaitement net sur tous les écrans."],
+    ["received", "Je vais demander au graphiste de me sortir le SVG aussi, comme ça t'es tranquille."],
+    ["sent", "Super. Je vais aussi créer une favicon personnalisée pour l'onglet du navigateur."],
+    ["received", "Les petits détails qui font la diff, j'adore."],
+    ["sent", "Tu veux que le site soit uniquement en français ou bilingue français / anglais ?"],
+    ["received", "Commence par le français bien carré, et si on attaque l'international on rajoutera le bouton anglais."],
+    ["sent", "Très bien, ça nous permet de livrer une première version solide plus rapidement."],
+    ["received", "Tu penses qu'on peut avoir une version de démo en ligne d'ici quand ?"],
+    ["sent", "D'ici 48 heures je peux te partager un lien de prévisualisation pour que tu testes tout sur ton téléphone."],
+    ["received", "48h ? T'es une machine Saber !"],
+    ["sent", "J'ai déjà bien avancé sur la base, il me reste surtout l'intégration des textes et les finitions responsive."],
+    ["received", "Trop hâte de voir le rendu sur mon tel et de cliquer partout."],
+    ["sent", "Quand je t'enverrai le lien, n'hésite pas à me noter toutes tes remarques sur les textes ou les espacements."],
+    ["received", "T'inquiète, je vais tout passer au peigne fin avec mon équipe."],
+    ["sent", "C'est le but de la phase de recette : corriger les moindres détails avant la mise en production officielle."],
+    ["received", "Au fait, pour les animations quand on scrolle la page, tu vas mettre des petits effets stylés ?"],
+    ["sent", "Oui, des transitions douces au défilement et des effets de survol subtils sur les boutons et les cartes."],
+    ["received", "Pas un truc trop chargé qui fait mal aux yeux hein, juste fluide et moderne."],
+    ["sent", "Exactement, des micro-interactions légères en CSS qui rendent la navigation agréable sans alourdir la page."],
+    ["received", "Voilà, tu connais mes goûts par cœur maintenant."],
+    ["sent", "Est-ce qu'il y aura des vidéos de présentation à intégrer sur la page d'accueil ?"],
+    ["received", "Peut-être une courte vidéo de 30 secondes en format vertical ou carré pour présenter nos services."],
+    ["sent", "Dans ce cas, je l'intégrerai en chargement différé (lazy loading) pour ne pas ralentir l'ouverture initiale du site."],
+    ["received", "Bien pensé, comme ça la page s'affiche direct même si le mec a une connexion 4G moyenne."],
+    ["sent", "Exactement, sur mobile la gestion de la bande passante est primordiale."],
+    ["received", "Et niveau sécurité, y a un risque qu'on nous pirate le formulaire ou qu'on reçoive du spam ?"],
+    ["sent", "Je vais ajouter une protection anti-spam et une validation stricte des champs côté client et serveur."],
+    ["received", "Lourd, pas envie de recevoir 500 mails de robots russes tous les matins haha."],
+    ["sent", "Haha non, on va filtrer tout ça proprement dès le départ."],
+    ["received", "Au fait, on pourra aussi connecter le formulaire à un Google Sheet ou recevoir les leads direct par mail ?"],
+    ["sent", "Oui, on peut envoyer chaque demande directement sur ta boîte mail et l'enregistrer automatiquement dans un tableau Google Sheets."],
+    ["received", "Ah ouais le combo mail + Google Sheets c'est royal pour suivre nos prospects !"],
+    ["sent", "C'est très pratique pour ne perdre aucun contact et suivre l'avancement de chaque client."],
+    ["received", "Franchement Saber, ce site va nous faire passer un vrai cap."],
+    ["sent", "Je fais le maximum pour que le résultat soit à la hauteur de vos attentes."],
+    ["received", "Je sais mon reuf, t'as jamais déçu sur le dev."],
+    ["sent", "Dès que tu m'envoies le logo SVG et les textes, j'attaque l'intégration finale."],
+    ["received", "Je te balance tout ça avant ce soir 21h sans faute."],
+    ["sent", "Parfait, je surveille ma boîte de réception."],
+    ["received", "Et après ce site, on a deux autres clients qui veulent une refonte complète, je te mettrai sur le coup direct."],
+    ["sent", "Avec plaisir, on pourra réutiliser cette architecture propre pour livrer rapidement."],
+    ["received", "C'est ça que j'aime, on construit une vraie machine de guerre."],
+    ["sent", "On avance étape par étape avec méthode. À ce soir pour les fichiers !"],
+    ["received", "À ce soir frérot, force à toi sur le code !"],
+    ["sent", "Merci Memphis, à très vite."],
+    ["received", "Je viens de t'envoyer le logo en SVG et les 4 avis clients sur ton mail, check ça quand tu peux !"],
+    ["sent", "Bien reçu ! Les fichiers sont nickels, j'intègre ça dès maintenant."],
+    ["received", "Top, tiens-moi au jus dès que la démo est prête !"]
+  ];
+
+  const contacts = [
+    {
+      id: 1,
+      name: "Memphis",
+      initials: "MP",
+      color: "#db2777",
+      online: true,
+      sub: "En ligne",
+      messages: rawFiverrAppsChat.map((item, idx) => ({
+        type: item[0],
+        text: item[1],
+        time: makeTime(18, 10, idx)
+      }))
+    },
+    {
+      id: 2,
+      name: "Memphis doku",
+      initials: "MD",
+      color: "#2563eb",
+      online: true,
+      sub: "En ligne",
+      messages: rawTransferChat.map((item, idx) => ({
+        type: item[0],
+        text: item[1],
+        time: makeTime(9, 15, idx)
+      }))
+    },
+    {
+      id: 3,
+      name: "MEMDEV",
+      initials: "MV",
+      color: "#16a34a",
+      online: true,
+      sub: "En ligne",
+      messages: rawDevWebChat.map((item, idx) => ({
+        type: item[0],
+        text: item[1],
+        time: makeTime(14, 0, idx)
+      }))
+    },
+    {
+      id: 4,
+      name: "Sarah Martin",
+      initials: "SM",
+      color: "#d97706",
+      online: false,
+      sub: "Hors ligne",
+      messages: [
+        { text: "Bonjour Saber, merci pour la mise à jour du dossier client.", type: "received", time: "08:45" }
+      ]
+    }
+  ];
+
+  let activeContactId = 1;
+
+  function renderContacts(filter = "") {
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
+
+    contacts
+      .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+      .forEach(contact => {
+        const div = document.createElement("div");
+        div.className = `dm-item ${contact.id === activeContactId ? "active" : ""}`;
+        div.onclick = () => selectContact(contact.id, true);
+
+        div.innerHTML = `
+          <div class="dc-avatar-wrap">
+            <div class="dc-avatar" style="background:${contact.color};">${contact.initials}</div>
+            <span class="dc-status-badge ${contact.online ? "" : "offline"}"></span>
+          </div>
+          <div class="dm-meta">
+            <div class="dm-name">${contact.name}</div>
+            <div class="dm-sub">${contact.sub}</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+  }
+
+  function selectContact(id, openMobile = false) {
+    activeContactId = id;
+    const contact = contacts.find(c => c.id === id);
+
+    document.getElementById("headerName").textContent = contact.name;
+    document.getElementById("headerOnlineDot").style.display = contact.online ? "inline-block" : "none";
+    document.getElementById("messageInput").placeholder = `Envoyer un message à @${contact.name}`;
+
+    renderContacts(document.getElementById("searchInput").value);
+    renderMessages();
+
+    if (openMobile && window.innerWidth <= 768) {
+      document.getElementById("discordApp").classList.add("mobile-chat-open");
+    }
+  }
+
+  function closeMobileChat() {
+    document.getElementById("discordApp").classList.remove("mobile-chat-open");
+  }
+
+  function scrollToTopChat() {
+    const container = document.getElementById("messagesContainer");
+    container.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderMessages() {
+    const container = document.getElementById("messagesContainer");
+    const contact = contacts.find(c => c.id === activeContactId);
+    container.innerHTML = "";
+
+    const welcome = document.createElement("div");
+    welcome.className = "dc-welcome";
+    welcome.innerHTML = `
+      <div class="dc-welcome-avatar" style="background:${contact.color};">${contact.initials}</div>
+      <h2>${contact.name}</h2>
+      <p>C'est le début de votre message privé avec <strong>@${contact.name}</strong>.</p>
+    `;
+    container.appendChild(welcome);
+
+    let prevSender = null;
+
+    contact.messages.forEach(msg => {
+      const isSent = msg.type === "sent";
+      const authorName = isSent ? "Saber Aballagh" : contact.name;
+      const authorInitials = isSent ? "SA" : contact.initials;
+      const authorColor = isSent ? "#5865f2" : contact.color;
+      const authorClass = isSent ? "is-saber" : "is-memphis";
+      const isGrouped = prevSender === msg.type;
+
+      const row = document.createElement("div");
+      row.className = `dc-msg-row ${isGrouped ? "grouped" : ""}`;
+
+      if (!isGrouped) {
+        row.innerHTML = `
+          <div class="dc-msg-avatar" style="background:${authorColor};">${authorInitials}</div>
+          <div class="dc-msg-content">
+            <div class="dc-msg-header">
+              <span class="dc-author ${authorClass}">${authorName}</span>
+              <span class="dc-timestamp">Aujourd'hui à ${msg.time}</span>
+            </div>
+            <div class="dc-text">${msg.text}</div>
+          </div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="dc-msg-gutter-time">${msg.time}</div>
+          <div class="dc-msg-content">
+            <div class="dc-text">${msg.text}</div>
+          </div>
+        `;
+      }
+
+      container.appendChild(row);
+      prevSender = msg.type;
+    });
+
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const contact = contacts.find(c => c.id === activeContactId);
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+
+    contact.messages.push({ text, type: "sent", time });
+    input.value = "";
+    renderMessages();
+
+    setTimeout(() => {
+      let replyText = "Bien reçu frérot, je gère ça avec le gars et je te tiens au jus.";
+      if (contact.id === 1) {
+        replyText = "Carré mon reuf, je te balance les accès des deux applis tout de suite !";
+      } else if (contact.id === 3) {
+        replyText = "Carré Saber, je check ça sur le site direct et je te dis !";
+      }
+
+      contact.messages.push({
+        text: replyText,
+        type: "received",
+        time
+      });
+      if (activeContactId === contact.id) renderMessages();
+    }, 900);
+  }
+
+  function filterContacts() {
+    const query = document.getElementById("searchInput").value;
+    renderContacts(query);
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  selectContact(1, false);
+</script>
+
+</body>
+</html>
