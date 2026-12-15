@@ -43,7 +43,6 @@
       color: var(--text-normal);
     }
 
-    /* Scrollbars style Discord */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -67,7 +66,6 @@
       overflow: hidden;
     }
 
-    /* --- BARRE SERVEURS (GAUCHE EXTRÊME) --- */
     .servers-bar {
       width: 72px;
       background: var(--bg-servers);
@@ -111,7 +109,6 @@
       margin: 2px 0;
     }
 
-    /* --- BARRE LATÉRALE DES DISCUSSIONS (MESSAGES PRIVÉS) --- */
     .dm-sidebar {
       width: 260px;
       background: var(--bg-channels);
@@ -153,6 +150,17 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dm-count-pill {
+      background: var(--bg-active);
+      color: var(--text-normal);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 0.68rem;
     }
 
     .dm-list {
@@ -249,7 +257,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Barre utilisateur en bas à gauche (style Discord) */
     .current-user-panel {
       height: 52px;
       background: #232428;
@@ -287,7 +294,6 @@
       white-space: nowrap;
     }
 
-    /* --- ZONE DE CHAT PRINCIPALE DISCORD --- */
     .chat-main {
       flex: 1;
       background: var(--bg-chat);
@@ -358,7 +364,7 @@
     .dc-header-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       color: var(--text-muted);
       flex-shrink: 0;
     }
@@ -367,7 +373,7 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
       padding: 4px 8px;
@@ -380,7 +386,6 @@
       background: var(--bg-hover);
     }
 
-    /* --- FIL DE MESSAGES DISCORD --- */
     .dc-messages {
       flex: 1;
       overflow-y: auto;
@@ -504,7 +509,6 @@
       word-wrap: break-word;
     }
 
-    /* --- ZONE DE SAISIE DISCORD --- */
     .dc-input-wrapper {
       padding: 0 16px 20px;
       background: var(--bg-chat);
@@ -575,7 +579,6 @@
       background: var(--accent-hover);
     }
 
-    /* --- RESPONSIVE MOBILE --- */
     @media (max-width: 768px) {
       .servers-bar {
         width: 56px;
@@ -619,15 +622,13 @@
 <body>
 
 <div class="discord-app" id="discordApp">
-  <!-- Colonne Serveurs -->
   <nav class="servers-bar" aria-label="Serveurs">
-    <div class="server-pill active" title="Messages privés">DM</div>
+    <div class="server-pill active" title="Messages privés" onclick="selectContact(1, true)">DM</div>
     <div class="server-separator"></div>
-    <div class="server-pill" title="Espace Dev" onclick="selectContact(1, true)">DV</div>
+    <div class="server-pill" title="Premier client Fiverr" onclick="selectContact(100, true)">CL</div>
     <div class="server-pill" title="Équipe" onclick="selectContact(4, true)">EQ</div>
   </nav>
 
-  <!-- Colonne Messages Privés -->
   <aside class="dm-sidebar">
     <div class="dm-search-header">
       <input
@@ -639,7 +640,10 @@
       />
     </div>
 
-    <div class="dm-section-title">Messages privés</div>
+    <div class="dm-section-title">
+      <span>Messages privés</span>
+      <span class="dm-count-pill" id="contactsCountBadge">56</span>
+    </div>
     <div class="dm-list" id="chatList"></div>
 
     <div class="current-user-panel">
@@ -656,7 +660,6 @@
     </div>
   </aside>
 
-  <!-- Zone principale du chat -->
   <main class="chat-main">
     <header class="dc-top-header">
       <div class="dc-header-left">
@@ -667,17 +670,14 @@
       </div>
 
       <div class="dc-header-actions">
+        <button class="dc-action-btn" onclick="selectContact(100, true)" title="Ouvrir le premier client Fiverr">
+          💬 <span class="dc-action-label">Client #1</span>
+        </button>
         <button class="dc-action-btn" onclick="forceNoCacheReload()" title="Recharger sans cache">
           ↻ <span class="dc-action-label">Actualiser</span>
         </button>
         <button class="dc-action-btn" onclick="scrollToTopChat()" title="Remonter en haut">
           ↑ <span class="dc-action-label">Haut</span>
-        </button>
-        <button class="dc-action-btn" onclick="alert('Appel vocal avec ' + document.getElementById('headerName').textContent)" title="Appel vocal">
-          📞 <span class="dc-action-label">Appel</span>
-        </button>
-        <button class="dc-action-btn" onclick="alert('Appel vidéo avec ' + document.getElementById('headerName').textContent)" title="Appel vidéo">
-          📹 <span class="dc-action-label">Vidéo</span>
         </button>
       </div>
     </header>
@@ -700,7 +700,6 @@
 </div>
 
 <script>
-  // Purge des caches de stockage local / session si un ancien cache existait
   (function purgeLocalCaches() {
     try {
       localStorage.clear();
@@ -727,8 +726,6 @@
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
   }
 
-  // Discussion : Memphis (langage de rue) & Saber (français normal)
-  // Fiverr demande de signer un contrat avec l'autre développeur, Memphis ne peut pas bosser avec deux devs, l'autre est un peu nul, et il demande à Saber de reprendre les 2 autres applications
   const rawFiverrAppsChat = [
     ["received", "Yo Saber, t'as deux minutes ? Faut qu'on parle d'un bail urgent sur Fiverr."],
     ["sent", "Salut Memphis ! Oui, je t'écoute, qu'est-ce qui se passe sur Fiverr ?"],
@@ -1210,32 +1207,36 @@
 
   function renderContacts(filter = "") {
     const list = document.getElementById("chatList");
+    const countBadge = document.getElementById("contactsCountBadge");
     list.innerHTML = "";
 
-    contacts
-      .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
-      .forEach(contact => {
-        const div = document.createElement("div");
-        div.className = `dm-item ${contact.id === activeContactId ? "active" : ""}`;
-        div.onclick = () => selectContact(contact.id, true);
+    const filtered = contacts.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+    if (countBadge) {
+      countBadge.textContent = String(filtered.length);
+    }
 
-        div.innerHTML = `
-          <div class="dc-avatar-wrap">
-            <div class="dc-avatar" style="background:${contact.color};">${contact.initials}</div>
-            <span class="dc-status-badge ${contact.online ? "" : "offline"}"></span>
-          </div>
-          <div class="dm-meta">
-            <div class="dm-name">${contact.name}</div>
-            <div class="dm-sub">${contact.sub}</div>
-          </div>
-        `;
-        list.appendChild(div);
-      });
+    filtered.forEach(contact => {
+      const div = document.createElement("div");
+      div.className = `dm-item ${contact.id === activeContactId ? "active" : ""}`;
+      div.onclick = () => selectContact(contact.id, true);
+
+      div.innerHTML = `
+        <div class="dc-avatar-wrap">
+          <div class="dc-avatar" style="background:${contact.color};">${contact.initials}</div>
+          <span class="dc-status-badge ${contact.online ? "" : "offline"}"></span>
+        </div>
+        <div class="dm-meta">
+          <div class="dm-name">${contact.name}</div>
+          <div class="dm-sub">${contact.sub}</div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
   }
 
   function selectContact(id, openMobile = false) {
     activeContactId = id;
-    const contact = contacts.find(c => c.id === id);
+    const contact = contacts.find(c => c.id === id) || contacts[0];
 
     document.getElementById("headerName").textContent = contact.name;
     document.getElementById("headerOnlineDot").style.display = contact.online ? "inline-block" : "none";
@@ -1260,7 +1261,7 @@
 
   function renderMessages() {
     const container = document.getElementById("messagesContainer");
-    const contact = contacts.find(c => c.id === activeContactId);
+    const contact = contacts.find(c => c.id === activeContactId) || contacts[0];
     container.innerHTML = "";
 
     const welcome = document.createElement("div");
@@ -1318,7 +1319,7 @@
     const text = input.value.trim();
     if (!text) return;
 
-    const contact = contacts.find(c => c.id === activeContactId);
+    const contact = contacts.find(c => c.id === activeContactId) || contacts[0];
     const now = new Date();
     const time = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
 
