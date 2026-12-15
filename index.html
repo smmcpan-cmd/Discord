@@ -654,7 +654,7 @@
         </div>
         <div class="current-user-texts">
           <div class="current-user-name">Saber Aballagh</div>
-          <div class="current-user-tag">En ligne</div>
+          <div class="current-user-tag">En ligne · Sans cache</div>
         </div>
       </div>
     </div>
@@ -671,10 +671,10 @@
 
       <div class="dc-header-actions">
         <button class="dc-action-btn" onclick="selectContact(100, true)" title="Ouvrir le premier client Fiverr">
-          💬 <span class="dc-action-label">Client #1</span>
+          💬 <span class="dc-action-label">Clients Fiverr</span>
         </button>
-        <button class="dc-action-btn" onclick="forceNoCacheReload()" title="Recharger sans cache">
-          ↻ <span class="dc-action-label">Actualiser</span>
+        <button class="dc-action-btn" onclick="clearAllCachesAndReload()" title="Purger tous les caches et recharger">
+          🧹 <span class="dc-action-label">Vider caches</span>
         </button>
         <button class="dc-action-btn" onclick="scrollToTopChat()" title="Remonter en haut">
           ↑ <span class="dc-action-label">Haut</span>
@@ -700,24 +700,65 @@
 </div>
 
 <script>
-  (function purgeLocalCaches() {
+  const CACHE_BUSTER_PARAM = "_nocache";
+
+  async function clearAllBrowserCaches() {
     try {
-      localStorage.clear();
-      sessionStorage.clear();
+      window.localStorage.clear();
     } catch (e) {}
 
-    if ("caches" in window) {
-      caches.keys().then(names => {
-        names.forEach(name => caches.delete(name));
-      }).catch(() => {});
-    }
-  })();
+    try {
+      window.sessionStorage.clear();
+    } catch (e) {}
 
-  function forceNoCacheReload() {
-    const url = new URL(window.location.href);
-    url.searchParams.set("nocache", Date.now().toString());
-    window.location.replace(url.toString());
+    try {
+      document.cookie.split(";").forEach(cookie => {
+        const eqPos = cookie.indexOf("=");
+        const name = (eqPos > -1 ? cookie.substr(0, eqPos) : cookie).trim();
+        if (name) {
+          document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+        }
+      });
+    } catch (e) {}
+
+    if ("caches" in window && typeof caches.keys === "function") {
+      try {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map(cacheName => caches.delete(cacheName)));
+      } catch (e) {}
+    }
+
+    if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+      try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(reg => reg.unregister()));
+      } catch (e) {}
+    }
   }
+
+  function cleanCacheBusterUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has(CACHE_BUSTER_PARAM)) {
+        url.searchParams.delete(CACHE_BUSTER_PARAM);
+        window.history.replaceState({}, document.title, url.toString());
+      }
+    } catch (e) {}
+  }
+
+  async function clearAllCachesAndReload() {
+    await clearAllBrowserCaches();
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set(CACHE_BUSTER_PARAM, `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+      window.location.replace(url.toString());
+    } catch (e) {
+      window.location.reload(true);
+    }
+  }
+
+  clearAllBrowserCaches();
+  cleanCacheBusterUrl();
 
   function makeTime(startHour, startMin, index) {
     const totalMin = startHour * 60 + startMin + index * 2;
