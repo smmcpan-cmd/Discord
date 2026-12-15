@@ -3,14 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#313338" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Discord" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./discord.png" />
-  <link rel="apple-touch-icon" href="./discord.png" />
-  <title>Discord</title>
+  <title>Discord — Saber Aballagh</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -47,6 +40,7 @@
       color: var(--text-normal);
     }
 
+    /* Scrollbars style Discord */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -70,6 +64,7 @@
       overflow: hidden;
     }
 
+    /* --- BARRE SERVEURS (GAUCHE EXTRÊME) --- */
     .servers-bar {
       width: 72px;
       background: var(--bg-servers);
@@ -96,13 +91,6 @@
       cursor: pointer;
       transition: border-radius 0.18s ease, background 0.18s ease;
       position: relative;
-      overflow: hidden;
-    }
-
-    .server-pill img {
-      width: 28px;
-      height: 28px;
-      object-fit: contain;
     }
 
     .server-pill:hover,
@@ -120,6 +108,7 @@
       margin: 2px 0;
     }
 
+    /* --- BARRE LATÉRALE DES DISCUSSIONS (MESSAGES PRIVÉS) --- */
     .dm-sidebar {
       width: 260px;
       background: var(--bg-channels);
@@ -257,6 +246,7 @@
       text-overflow: ellipsis;
     }
 
+    /* Barre utilisateur en bas à gauche (style Discord) */
     .current-user-panel {
       height: 52px;
       background: #232428;
@@ -294,6 +284,7 @@
       white-space: nowrap;
     }
 
+    /* --- ZONE DE CHAT PRINCIPALE DISCORD --- */
     .chat-main {
       flex: 1;
       background: var(--bg-chat);
@@ -386,6 +377,7 @@
       background: var(--bg-hover);
     }
 
+    /* --- FIL DE MESSAGES DISCORD --- */
     .dc-messages {
       flex: 1;
       overflow-y: auto;
@@ -509,6 +501,7 @@
       word-wrap: break-word;
     }
 
+    /* --- ZONE DE SAISIE DISCORD --- */
     .dc-input-wrapper {
       padding: 0 16px 20px;
       background: var(--bg-chat);
@@ -579,6 +572,7 @@
       background: var(--accent-hover);
     }
 
+    /* --- RESPONSIVE MOBILE --- */
     @media (max-width: 768px) {
       .servers-bar {
         width: 56px;
@@ -622,15 +616,15 @@
 <body>
 
 <div class="discord-app" id="discordApp">
+  <!-- Colonne Serveurs -->
   <nav class="servers-bar" aria-label="Serveurs">
-    <div class="server-pill active" title="Discord" onclick="selectContact(1, true)">
-      <img src="./discord.png" alt="Discord" />
-    </div>
+    <div class="server-pill active" title="Messages privés">DM</div>
     <div class="server-separator"></div>
     <div class="server-pill" title="Espace Dev" onclick="selectContact(1, true)">DV</div>
     <div class="server-pill" title="Équipe" onclick="selectContact(4, true)">EQ</div>
   </nav>
 
+  <!-- Colonne Messages Privés -->
   <aside class="dm-sidebar">
     <div class="dm-search-header">
       <input
@@ -659,6 +653,7 @@
     </div>
   </aside>
 
+  <!-- Zone principale du chat -->
   <main class="chat-main">
     <header class="dc-top-header">
       <div class="dc-header-left">
@@ -706,6 +701,8 @@
     return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
   }
 
+  // Discussion : Memphis (langage de rue) & Saber (français normal)
+  // Fiverr demande de signer un contrat avec l'autre développeur, Memphis ne peut pas bosser avec deux devs, l'autre est un peu nul, et il demande à Saber de reprendre les 2 autres applications
   const rawFiverrAppsChat = [
     ["received", "Yo Saber, t'as deux minutes ? Faut qu'on parle d'un bail urgent sur Fiverr."],
     ["sent", "Salut Memphis ! Oui, je t'écoute, qu'est-ce qui se passe sur Fiverr ?"],
@@ -947,6 +944,188 @@
     ["received", "Top, tiens-moi au jus dès que la démo est prête !"]
   ];
 
+  const fiverrAppScenarios = [
+    {
+      app: "FitTrack Coach",
+      guideSteps: [
+        "Dans l'onglet « Programmes », touchez « + Nouveau plan » pour créer une routine hebdomadaire avec vos exercices et temps de repos.",
+        "Assignez ensuite la routine à un client depuis sa fiche profil : il recevra la notification instantanément sur son téléphone.",
+        "Pour suivre les progrès, ouvrez l'onglet « Suivi » et filtrez par semaine ou par exercice pour voir les charges et répétitions."
+      ],
+      issue: "les notifications push de rappel d'entraînement n'arrivaient pas sur iOS après la mise à jour",
+      fix: "j'ai corrigé la configuration du certificat APNs et relancé l'enregistrement du jeton à chaque ouverture de l'application"
+    },
+    {
+      app: "ShopPulse POS",
+      guideSteps: [
+        "Pour encaisser rapidement, allez dans « Caisse », scannez ou sélectionnez les articles, puis choisissez le mode de paiement (carte, espèces ou acompte).",
+        "Les stocks se mettent à jour automatiquement dès la validation du ticket, et un reçu PDF peut être envoyé par e-mail en un clic.",
+        "Consultez « Rapports » en fin de journée pour exporter votre chiffre d'affaires et la répartition par catégorie au format CSV."
+      ],
+      issue: "l'imprimante thermique Bluetooth se déconnectait quand l'écran de la tablette se mettait en veille",
+      fix: "j'ai ajouté une reconnexion automatique en arrière-plan et désactivé la coupure de socket lors de la mise en veille"
+    },
+    {
+      app: "BookEase Studio",
+      guideSteps: [
+        "Configurez vos créneaux ouverts et vos durées de prestation dans « Disponibilités » pour éviter les doubles réservations.",
+        "Partagez votre lien de réservation direct ou intégrez-le sur votre site : le client choisit son horaire et reçoit une confirmation automatique.",
+        "Utilisez « Agenda » pour déplacer un rendez-vous, marquer une présence ou envoyer un rappel 24 heures avant la séance."
+      ],
+      issue: "le fuseau horaire s'affichait avec une heure de décalage pour les clients situés à l'étranger",
+      fix: "j'ai standardisé l'enregistrement des créneaux en UTC et appliqué la conversion locale selon le fuseau du client"
+    },
+    {
+      app: "RentFlow Fleet",
+      guideSteps: [
+        "Avant chaque départ, ouvrez « États des lieux » dans la fiche du véhicule pour photographier la carrosserie et noter le niveau de carburant.",
+        "Faites signer le contrat numérique directement sur l'écran tactile : le document horodaté est archivé dans le dossier de location.",
+        "Au retour, comparez les photos d'entrée et de sortie et clôturez la caution en quelques secondes."
+      ],
+      issue: "les photos d'état des lieux échouaient à l'envoi lorsque la connexion réseau était faible sur le parking",
+      fix: "j'ai mis en place une file d'attente locale avec compression d'image et envoi automatique dès le retour du réseau"
+    },
+    {
+      app: "FinLedger Solo",
+      guideSteps: [
+        "Ajoutez vos entrées et dépenses depuis « Transactions » en précisant la catégorie, le moyen de paiement et une pièce jointe si besoin.",
+        "Définissez un budget mensuel par catégorie dans « Objectifs » : une barre d'avancement vous avertit dès que vous approchez de la limite.",
+        "Ouvrez « Synthèse » pour comparer vos mois et préparer votre bilan comptable sans ressaisie manuelle."
+      ],
+      issue: "le total mensuel affichait un doublon lorsqu'une transaction récurrente était modifiée manuellement",
+      fix: "j'ai corrigé l'identifiant unique des occurrences générées et ajouté un contrôle d'unicité avant le calcul des totaux"
+    },
+    {
+      app: "MenuSwift Table",
+      guideSteps: [
+        "Créez vos catégories et plats dans « Carte » avec photos, allergènes, prix et statut « Disponible » ou « Rupture ».",
+        "Générez et imprimez les QR codes par table depuis « Tables » : chaque commande arrive directement sur l'écran cuisine.",
+        "Depuis « Service », passez les commandes de « En préparation » à « Prête » puis « Servie » pour garder la salle synchronisée."
+      ],
+      issue: "les ruptures de stock cochées en salle n'apparaissaient pas immédiatement sur le menu scanné par les clients",
+      fix: "j'ai activé la synchronisation temps réel par abonnement sur la table des produits et vidé le cache local à chaque changement"
+    },
+    {
+      app: "TaskHive Ops",
+      guideSteps: [
+        "Créez un projet dans « Projets », découpez-le en tâches et attribuez chaque carte à un membre de l'équipe avec une date d'échéance.",
+        "Déplacez les tâches entre « À faire », « En cours » et « Terminé » pour visualiser l'avancement global en temps réel.",
+        "Utilisez les commentaires sur chaque tâche pour centraliser les fichiers et éviter les échanges dispersés."
+      ],
+      issue: "le filtre par membre ne retournait aucune tâche lorsque l'utilisateur avait plusieurs rôles dans le même projet",
+      fix: "j'ai mis à jour la requête de filtrage pour vérifier l'appartenance sur l'ensemble des assignations actives de la tâche"
+    },
+    {
+      app: "MediNote Care",
+      guideSteps: [
+        "Créez ou ouvrez un dossier depuis « Patients », puis ajoutez une note de suivi structurée avec vos observations et consignes.",
+        "Programmez les prochains rendez-vous et rappels directement depuis la fiche pour garder l'historique complet au même endroit.",
+        "Utilisez la barre de recherche rapide en haut pour retrouver un dossier par nom ou date en moins de deux secondes."
+      ],
+      issue: "la recherche n'affichait aucun résultat lorsque le nom contenait des accents ou des majuscules différentes",
+      fix: "j'ai normalisé les chaînes de caractères sans accents en minuscules avant la comparaison dans la recherche"
+    }
+  ];
+
+  const clientProfiles = [
+    { name: "Lucas Moreau", initials: "LM", color: "#5865f2", online: true },
+    { name: "Chloé Laurent", initials: "CL", color: "#e11d48", online: true },
+    { name: "Youssef Benali", initials: "YB", color: "#059669", online: true },
+    { name: "Amélie Girard", initials: "AG", color: "#d97706", online: false },
+    { name: "David Miller", initials: "DM", color: "#7c3aed", online: true },
+    { name: "Sofia Rossi", initials: "SR", color: "#0284c7", online: true },
+    { name: "Mehdi Trabelsi", initials: "MT", color: "#db2777", online: false },
+    { name: "Léa Bernard", initials: "LB", color: "#16a34a", online: true },
+    { name: "Noah Anderson", initials: "NA", color: "#4f46e5", online: true },
+    { name: "Inès Haddad", initials: "IH", color: "#ea580c", online: false },
+    { name: " Maxime Petit", initials: "MP", color: "#0d9488", online: true },
+    { name: "Camille Robert", initials: "CR", color: "#9333ea", online: true },
+    { name: "Karim Mansouri", initials: "KM", color: "#2563eb", online: true },
+    { name: "Manon Richard", initials: "MR", color: "#ca8a04", online: false },
+    { name: "Ethan Taylor", initials: "ET", color: "#dc2626", online: true },
+    { name: "Salma El Amrani", initials: "SE", color: "#0891b2", online: true },
+    { name: "Hugo Durand", initials: "HD", color: "#65a30d", online: false },
+    { name: " Clara Dubois", initials: "CD", color: "#c026d3", online: true },
+    { name: "Adam Wilson", initials: "AW", color: "#3b82f6", online: true },
+    { name: "Yasmine Khelifi", initials: "YK", color: "#e11d48", online: false },
+    { name: "Julien Lefèvre", initials: "JL", color: "#10b981", online: true },
+    { name: "Zoé Moreau", initials: "ZM", color: "#f59e0b", online: true },
+    { name: "Omar Cherkaoui", initials: "OC", color: "#6366f1", online: false },
+    { name: "Pauline Simon", initials: "PS", color: "#ec4899", online: true },
+    { name: "Liam Brown", initials: "LB", color: "#14b8a6", online: true },
+    { name: "Nadia Bouchard", initials: "NB", color: "#8b5cf6", online: false },
+    { name: "Antoine Michel", initials: "AM", color: "#ef4444", online: true },
+    { name: "Eva Garcia", initials: "EG", color: "#06b6d4", online: true },
+    { name: "Bilal Tazi", initials: "BT", color: "#84cc16", online: false },
+    { name: "Juliette Garcia", initials: "JG", color: "#a855f7", online: true },
+    { name: "Alex Martinez", initials: "AM", color: "#2563eb", online: true },
+    { name: "Lina Ziani", initials: "LZ", color: "#f97316", online: false },
+    { name: "Baptiste Roux", initials: "BR", color: "#22c55e", online: true },
+    { name: "Margaux Vincent", initials: "MV", color: "#d946ef", online: true },
+    { name: "Rayan Idrissi", initials: "RI", color: "#0ea5e9", online: false },
+    { name: "Océane Fournier", initials: "OF", color: "#eab308", online: true },
+    { name: "Samir Bakkali", initials: "SB", color: "#f43f5e", online: true },
+    { name: "Charlotte Girard", initials: "CG", color: "#6366f1", online: false },
+    { name: "Theo Davis", initials: "TD", color: "#10b981", online: true },
+    { name: "Myriam Alaoui", initials: "MA", color: "#ec4899", online: true },
+    { name: "Victor Mercier", initials: "VM", color: "#14b8a6", online: false },
+    { name: "Anaïs Lambert", initials: "AL", color: "#8b5cf6", online: true },
+    { name: "Hamza Fassi", initials: "HF", color: "#ef4444", online: true },
+    { name: "Agathe Bonnet", initials: "AB", color: "#06b6d4", online: false },
+    { name: "Oliver Moore", initials: "OM", color: "#84cc16", online: true },
+    { name: "Kenza Benjelloun", initials: "KB", color: "#a855f7", online: true },
+    { name: "Clément François", initials: "CF", color: "#2563eb", online: false },
+    { name: "Lola Martin", initials: "LM", color: "#f97316", online: true },
+    { name: "Walid Naciri", initials: "WN", color: "#22c55e", online: true },
+    { name: "Elisa Chevalier", initials: "EC", color: "#d946ef", online: false },
+    { name: "Nathan Jackson", initials: "NJ", color: "#0ea5e9", online: true },
+    { name: "Sara Berrada", initials: "SB", color: "#eab308", online: true }
+  ];
+
+  function buildFiverrClientChat(firstName, scenario) {
+    return [
+      ["received", `Bonjour Saber, merci encore pour la livraison de l'application ${scenario.app} sur Fiverr !`],
+      ["sent", `Bonjour ${firstName} ! Avec plaisir, ravi que la livraison te convienne.`],
+      ["received", `On commence tout juste à l'utiliser avec l'équipe. Tu pourrais me faire un petit rappel rapide pour bien prendre l'application en main ?`],
+      ["sent", `Bien sûr. Voici comment utiliser les fonctions principales de ${scenario.app} au quotidien :`],
+      ["sent", `1. ${scenario.guideSteps[0]}`],
+      ["sent", `2. ${scenario.guideSteps[1]}`],
+      ["sent", `3. ${scenario.guideSteps[2]}`],
+      ["received", `Merci beaucoup pour ces explications claires, c'est super limpide.`],
+      ["received", `Par contre, en testant à l'instant, j'ai remarqué un problème : ${scenario.issue}.`],
+      ["sent", `Merci de me l'avoir signalé ${firstName}. Peux-tu me dire sur quel appareil et quelle version tu testes ?`],
+      ["received", `Je teste sur smartphone et tablette avec la dernière version installée, ça bloque dès que je lance l'action.`],
+      ["sent", `D'accord, j'ai identifié la cause : ${scenario.fix}.`],
+      ["sent", `Je viens d'appliquer le correctif et de pousser la mise à jour sur l'application.`],
+      ["received", `Déjà ? Je viens de relancer et de re-tester l'opération à l'instant.`],
+      ["received", `Ça fonctionne parfaitement maintenant, plus aucun bug et la navigation est fluide !`],
+      ["sent", `Super nouvelle ${firstName} ! N'hésite pas si tu as d'autres questions sur l'utilisation ou si tu veux ajouter des ajustements.`],
+      ["received", `Tout est très clair, je vais laisser un excellent avis sur Fiverr. Merci encore pour ta réactivité Saber !`]
+    ];
+  }
+
+  const fiverrClientContacts = clientProfiles.map((profile, idx) => {
+    const cleanName = profile.name.trim();
+    const firstName = cleanName.split(" ")[0];
+    const scenario = fiverrAppScenarios[idx % fiverrAppScenarios.length];
+    const startHour = 8 + (idx % 12);
+    const startMin = (idx * 7) % 60;
+
+    return {
+      id: 100 + idx,
+      name: cleanName,
+      initials: profile.initials,
+      color: profile.color,
+      online: profile.online,
+      sub: profile.online ? `En ligne · ${scenario.app}` : `Hors ligne · ${scenario.app}`,
+      messages: buildFiverrClientChat(firstName, scenario).map((item, mIdx) => ({
+        type: item[0],
+        text: item[1],
+        time: makeTime(startHour, startMin, mIdx)
+      }))
+    };
+  });
+
   const contacts = [
     {
       id: 1,
@@ -997,7 +1176,8 @@
       messages: [
         { text: "Bonjour Saber, merci pour la mise à jour du dossier client.", type: "received", time: "08:45" }
       ]
-    }
+    },
+    ...fiverrClientContacts
   ];
 
   let activeContactId = 1;
@@ -1126,6 +1306,8 @@
         replyText = "Carré mon reuf, je te balance les accès des deux applis tout de suite !";
       } else if (contact.id === 3) {
         replyText = "Carré Saber, je check ça sur le site direct et je te dis !";
+      } else if (contact.id >= 100) {
+        replyText = "Merci beaucoup Saber, je viens de tester et tout marche nickel !";
       }
 
       contact.messages.push({
@@ -1140,12 +1322,6 @@
   function filterContacts() {
     const query = document.getElementById("searchInput").value;
     renderContacts(query);
-  }
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
   }
 
   selectContact(1, false);
