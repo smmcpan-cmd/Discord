@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Discord — Saber Aballagh</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -664,6 +667,9 @@
       </div>
 
       <div class="dc-header-actions">
+        <button class="dc-action-btn" onclick="forceNoCacheReload()" title="Recharger sans cache">
+          ↻ <span class="dc-action-label">Actualiser</span>
+        </button>
         <button class="dc-action-btn" onclick="scrollToTopChat()" title="Remonter en haut">
           ↑ <span class="dc-action-label">Haut</span>
         </button>
@@ -694,6 +700,26 @@
 </div>
 
 <script>
+  // Purge des caches de stockage local / session si un ancien cache existait
+  (function purgeLocalCaches() {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (e) {}
+
+    if ("caches" in window) {
+      caches.keys().then(names => {
+        names.forEach(name => caches.delete(name));
+      }).catch(() => {});
+    }
+  })();
+
+  function forceNoCacheReload() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("nocache", Date.now().toString());
+    window.location.replace(url.toString());
+  }
+
   function makeTime(startHour, startMin, index) {
     const totalMin = startHour * 60 + startMin + index * 2;
     const h = Math.floor(totalMin / 60) % 24;
@@ -1038,14 +1064,14 @@
     { name: "Léa Bernard", initials: "LB", color: "#16a34a", online: true },
     { name: "Noah Anderson", initials: "NA", color: "#4f46e5", online: true },
     { name: "Inès Haddad", initials: "IH", color: "#ea580c", online: false },
-    { name: " Maxime Petit", initials: "MP", color: "#0d9488", online: true },
+    { name: "Maxime Petit", initials: "MP", color: "#0d9488", online: true },
     { name: "Camille Robert", initials: "CR", color: "#9333ea", online: true },
     { name: "Karim Mansouri", initials: "KM", color: "#2563eb", online: true },
     { name: "Manon Richard", initials: "MR", color: "#ca8a04", online: false },
     { name: "Ethan Taylor", initials: "ET", color: "#dc2626", online: true },
     { name: "Salma El Amrani", initials: "SE", color: "#0891b2", online: true },
     { name: "Hugo Durand", initials: "HD", color: "#65a30d", online: false },
-    { name: " Clara Dubois", initials: "CD", color: "#c026d3", online: true },
+    { name: "Clara Dubois", initials: "CD", color: "#c026d3", online: true },
     { name: "Adam Wilson", initials: "AW", color: "#3b82f6", online: true },
     { name: "Yasmine Khelifi", initials: "YK", color: "#e11d48", online: false },
     { name: "Julien Lefèvre", initials: "JL", color: "#10b981", online: true },
